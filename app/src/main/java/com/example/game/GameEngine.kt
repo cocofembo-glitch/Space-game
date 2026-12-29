@@ -56,6 +56,8 @@ class GameEngine(private val soundEngine: SoundEngine) {
         private set
     var elapsedTime: Float = 0f
         private set
+    var visualTime: Float = 0f
+        private set
 
     var shakeIntensity: Float = 0f
         private set
@@ -277,6 +279,7 @@ class GameEngine(private val soundEngine: SoundEngine) {
         val dt = rawDt.coerceIn(0.001f, 0.045f)
 
         // Stars always drift smoothly
+        visualTime += dt
         updateStars(dt, speedMultiplier = if (phase == GamePhase.MENU) 0.55f else 1f)
 
         if (phase == GamePhase.PAUSED || phase == GamePhase.LEVEL_UP || phase == GamePhase.GAME_OVER) {

@@ -1,6 +1,6 @@
 {
-  "name": "Пульс",
-  "description": "Неоновая космическая аркада-выживание с прокачкой модулей, боссами и рывком.",
+  "name": "Fight in Space",
+  "description": "Динамичная космическая аркада с боссами, прокачкой модулей, рывком и неоновыми эффектами.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

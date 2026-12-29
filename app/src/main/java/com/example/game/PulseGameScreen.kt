@@ -29,8 +29,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FlashOn
-import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +40,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -324,7 +323,7 @@ private fun ActiveGameHud(
                         modifier = Modifier.testTag("pause_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Pause,
+                            painter = painterResource(R.drawable.ic_game_pause),
                             contentDescription = stringResource(R.string.cd_pause),
                             tint = FrostWhite,
                             modifier = Modifier.size(22.dp)
@@ -429,7 +428,7 @@ private fun ActiveGameHud(
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(
-                        imageVector = Icons.Rounded.FlashOn,
+                        painter = painterResource(R.drawable.ic_game_bolt),
                         contentDescription = stringResource(R.string.cd_dash),
                         tint = if (ready) PulseMint else SlateMist,
                         modifier = Modifier.size(26.dp)

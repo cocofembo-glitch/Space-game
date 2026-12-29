@@ -5,10 +5,14 @@ on:
     branches: [ "main", "master" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build Debug APK
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -74,9 +78,21 @@ jobs:
       - name: Verify APK
         run: ls -lh app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Upload Pulse-APK artifact
+      - name: Upload Fight in Space APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Pulse-APK
+          name: FightInSpace-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          compression-level: 9
           retention-days: 30
+
+      - name: Publish direct APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk FightInSpace.apk
+          gh release delete latest-apk --yes || true
+          gh release create latest-apk FightInSpace.apk \
+            --title "Fight in Space — APK" \
+            --notes "Прямое скачивание готового APK без ZIP-архива." \
+            --latest

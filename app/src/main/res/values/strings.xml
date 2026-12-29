@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">Пульс</string>
-    <string name="subtitle_orbit">ОРБИТАЛЬНАЯ АРКАДА</string>
+    <string name="app_name">Fight in Space</string>
+    <string name="subtitle_orbit">КОСМИЧЕСКИЙ БОЙ</string>
     <string name="btn_play">ИГРАТЬ</string>
     <string name="btn_how_to_play">Как играть</string>
     <string name="btn_retry">ЕЩЁ РАЗ</string>

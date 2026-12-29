@@ -29,23 +29,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FlashOn
-import androidx.compose.material.icons.rounded.GpsFixed
-import androidx.compose.material.icons.rounded.HelpOutline
-import androidx.compose.material.icons.rounded.Hub
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.RadioButtonChecked
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.Vibration
-import androidx.compose.material.icons.rounded.VolumeOff
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -102,19 +89,19 @@ fun MenuOverlay(
     var showGuide by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Subtle atmospheric nebula frame behind the live ship demo
+        // Stunning ringed exoplanet & cosmic nebula hero backdrop
         val previewPainter = if (LocalInspectionMode.current) {
-            painterResource(R.drawable.img_nebula_hero_1798566249012)
+            painterResource(R.drawable.img_space_bg)
         } else {
             null
         }
         AsyncImage(
-            model = R.drawable.img_nebula_hero_1798566249012,
+            model = R.drawable.img_space_bg,
             contentDescription = stringResource(R.string.cd_nebula_background),
             placeholder = previewPainter,
             error = previewPainter,
             contentScale = ContentScale.Crop,
-            alpha = 0.42f,
+            alpha = 0.62f,
             modifier = Modifier.fillMaxSize()
         )
 
@@ -143,7 +130,7 @@ fun MenuOverlay(
             verticalAlignment = Alignment.CenterVertically
         ) {
             GlassIconToggle(
-                icon = if (prefs.soundEnabled) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
+                iconRes = if (prefs.soundEnabled) R.drawable.ic_game_volume_up else R.drawable.ic_game_volume_off,
                 active = prefs.soundEnabled,
                 contentDescription = stringResource(
                     if (prefs.soundEnabled) R.string.cd_sound_on else R.string.cd_sound_off
@@ -153,7 +140,7 @@ fun MenuOverlay(
             )
             Spacer(Modifier.width(8.dp))
             GlassIconToggle(
-                icon = Icons.Rounded.Vibration,
+                iconRes = R.drawable.ic_game_vibration,
                 active = prefs.vibrationEnabled,
                 contentDescription = stringResource(
                     if (prefs.vibrationEnabled) R.string.cd_vibration_on else R.string.cd_vibration_off
@@ -178,24 +165,34 @@ fun MenuOverlay(
             // Top hero title block
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(top = 56.dp)
+                modifier = Modifier.padding(top = 48.dp)
             ) {
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = prefs.selectedSkin.primary.copy(alpha = 0.14f),
-                    border = BorderStroke(1.dp, prefs.selectedSkin.primary.copy(alpha = 0.45f))
+                    color = prefs.selectedSkin.primary.copy(alpha = 0.16f),
+                    border = BorderStroke(1.dp, prefs.selectedSkin.primary.copy(alpha = 0.55f))
                 ) {
                     Text(
                         text = stringResource(R.string.subtitle_orbit),
                         style = MaterialTheme.typography.labelSmall,
                         color = prefs.selectedSkin.primary,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                     )
                 }
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(16.dp))
                 Text(
-                    text = stringResource(R.string.app_name).uppercase(),
-                    style = MaterialTheme.typography.displayLarge,
+                    text = "FIGHT IN",
+                    style = MaterialTheme.typography.headlineMedium,
+                    letterSpacing = 7.sp,
+                    color = prefs.selectedSkin.primary,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = "SPACE",
+                    style = MaterialTheme.typography.displayLarge.copy(
+                        fontSize = 48.sp,
+                        letterSpacing = 6.sp
+                    ),
                     color = FrostWhite,
                     textAlign = TextAlign.Center
                 )
@@ -310,30 +307,43 @@ fun MenuOverlay(
 
                 Spacer(Modifier.height(22.dp))
 
-                // Primary PLAY button
-                Button(
-                    onClick = onPlay,
-                    shape = RoundedCornerShape(20.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = prefs.selectedSkin.primary,
-                        contentColor = VoidBlack
-                    ),
+                // Glowing gradient primary PLAY button
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(60.dp)
-                        .testTag("play_button")
+                        .height(62.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(
+                            Brush.horizontalGradient(
+                                colors = listOf(
+                                    prefs.selectedSkin.primary,
+                                    prefs.selectedSkin.secondary
+                                )
+                            )
+                        )
+                        .border(1.5.dp, FrostWhite.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
+                        .clickable(onClick = onPlay)
+                        .testTag("play_button"),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(28.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.btn_play),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontSize = 16.sp
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.PlayArrow,
+                            contentDescription = null,
+                            tint = VoidBlack,
+                            modifier = Modifier.size(30.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.btn_play),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = VoidBlack,
+                            fontSize = 17.sp
+                        )
+                    }
                 }
 
                 Spacer(Modifier.height(10.dp))
@@ -349,7 +359,7 @@ fun MenuOverlay(
                         .testTag("how_to_play_button")
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.HelpOutline,
+                        painter = painterResource(R.drawable.ic_game_help),
                         contentDescription = null,
                         modifier = Modifier.size(18.dp)
                     )
@@ -371,7 +381,7 @@ fun MenuOverlay(
 
 @Composable
 private fun GlassIconToggle(
-    icon: ImageVector,
+    iconRes: Int,
     active: Boolean,
     contentDescription: String,
     testTag: String,
@@ -387,7 +397,7 @@ private fun GlassIconToggle(
             modifier = Modifier.testTag(testTag)
         ) {
             Icon(
-                imageVector = icon,
+                painter = painterResource(iconRes),
                 contentDescription = contentDescription,
                 tint = if (active) PulseCyan else SlateMist,
                 modifier = Modifier.size(22.dp)
@@ -458,19 +468,19 @@ private fun HowToPlayModal(onDismiss: () -> Unit) {
                     }
                 }
                 GuideItem(
-                    icon = Icons.Rounded.TouchApp,
+                    iconRes = R.drawable.ic_game_touch,
                     accent = PulseCyan,
                     title = stringResource(R.string.how_to_move_title),
                     desc = stringResource(R.string.how_to_move_desc)
                 )
                 GuideItem(
-                    icon = Icons.Rounded.FlashOn,
+                    iconRes = R.drawable.ic_game_bolt,
                     accent = PulseMint,
                     title = stringResource(R.string.how_to_dash_title),
                     desc = stringResource(R.string.how_to_dash_desc)
                 )
                 GuideItem(
-                    icon = Icons.Rounded.AutoAwesome,
+                    iconRes = R.drawable.ic_game_sparkle,
                     accent = SolarAmber,
                     title = stringResource(R.string.how_to_upgrade_title),
                     desc = stringResource(R.string.how_to_upgrade_desc)
@@ -492,7 +502,7 @@ private fun HowToPlayModal(onDismiss: () -> Unit) {
 
 @Composable
 private fun GuideItem(
-    icon: ImageVector,
+    iconRes: Int,
     accent: Color,
     title: String,
     desc: String
@@ -510,7 +520,7 @@ private fun GuideItem(
                 .border(1.dp, accent.copy(alpha = 0.45f), RoundedCornerShape(12.dp)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
+            Icon(painterResource(iconRes), contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
         }
         Column {
             Text(title, style = MaterialTheme.typography.titleMedium, color = FrostWhite)
@@ -614,12 +624,21 @@ private fun UpgradeCard(
                     .border(1.dp, type.accent.copy(alpha = 0.5f), RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = upgradeIcon(type),
-                    contentDescription = null,
-                    tint = type.accent,
-                    modifier = Modifier.size(28.dp)
-                )
+                if (type == UpgradeType.HULL_REPAIR) {
+                    Icon(
+                        imageVector = Icons.Rounded.Favorite,
+                        contentDescription = null,
+                        tint = type.accent,
+                        modifier = Modifier.size(28.dp)
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(upgradeIconRes(type)),
+                        contentDescription = null,
+                        tint = type.accent,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Row(
@@ -660,16 +679,16 @@ private fun UpgradeCard(
     }
 }
 
-private fun upgradeIcon(type: UpgradeType): ImageVector = when (type) {
-    UpgradeType.MULTI_SHOT -> Icons.Rounded.GpsFixed
-    UpgradeType.FIRE_RATE -> Icons.Rounded.Speed
-    UpgradeType.ORBITAL_SHIELD -> Icons.Rounded.Shield
-    UpgradeType.CHAIN_LIGHTNING -> Icons.Rounded.Bolt
-    UpgradeType.QUANTUM_DASH -> Icons.Rounded.FlashOn
-    UpgradeType.GRAV_MAGNET -> Icons.Rounded.Hub
-    UpgradeType.PIERCING -> Icons.Rounded.AutoAwesome
-    UpgradeType.PULSE_NOVA -> Icons.Rounded.RadioButtonChecked
-    UpgradeType.HULL_REPAIR -> Icons.Rounded.Favorite
+private fun upgradeIconRes(type: UpgradeType): Int = when (type) {
+    UpgradeType.MULTI_SHOT -> R.drawable.ic_game_target
+    UpgradeType.FIRE_RATE -> R.drawable.ic_game_speed
+    UpgradeType.ORBITAL_SHIELD -> R.drawable.ic_game_shield
+    UpgradeType.CHAIN_LIGHTNING -> R.drawable.ic_game_bolt
+    UpgradeType.QUANTUM_DASH -> R.drawable.ic_game_bolt
+    UpgradeType.GRAV_MAGNET -> R.drawable.ic_game_magnet
+    UpgradeType.PIERCING -> R.drawable.ic_game_sparkle
+    UpgradeType.PULSE_NOVA -> R.drawable.ic_game_pulse
+    UpgradeType.HULL_REPAIR -> R.drawable.ic_game_shield
 }
 
 @Composable
@@ -722,14 +741,14 @@ fun PauseOverlay(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     GlassIconToggle(
-                        icon = if (soundEnabled) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
+                        iconRes = if (soundEnabled) R.drawable.ic_game_volume_up else R.drawable.ic_game_volume_off,
                         active = soundEnabled,
                         contentDescription = stringResource(if (soundEnabled) R.string.cd_sound_on else R.string.cd_sound_off),
                         testTag = "pause_sound_toggle",
                         onClick = onToggleSound
                     )
                     GlassIconToggle(
-                        icon = Icons.Rounded.Vibration,
+                        iconRes = R.drawable.ic_game_vibration,
                         active = vibrationEnabled,
                         contentDescription = stringResource(if (vibrationEnabled) R.string.cd_vibration_on else R.string.cd_vibration_off),
                         testTag = "pause_vibration_toggle",
