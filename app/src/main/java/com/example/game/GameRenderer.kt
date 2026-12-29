@@ -36,9 +36,10 @@ fun DrawScope.renderGameWorld(
     engine: GameEngine,
     skin: ShipSkin
 ) {
-    val scaleX = size.width / engine.worldWidth
-    val scaleY = size.height / engine.worldHeight
-    val s = minOf(scaleX, scaleY)
+    if (size.width <= 1f || size.height <= 1f) return
+    val scaleX = size.width / engine.worldWidth.coerceAtLeast(1f)
+    val scaleY = size.height / engine.worldHeight.coerceAtLeast(1f)
+    val s = minOf(scaleX, scaleY).coerceAtLeast(0.01f)
 
     // Camera shake offset
     val shakeX = if (engine.shakeIntensity > 0.2f) (Random.nextFloat() - 0.5f) * 2f * engine.shakeIntensity * s else 0f
@@ -201,6 +202,7 @@ fun DrawScope.renderGameWorld(
             val pr = engine.player.radius * s
 
             // Subtle ambient aura beneath player
+            val auraRadius = (pr * 2.9f).coerceAtLeast(1f)
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
@@ -208,9 +210,9 @@ fun DrawScope.renderGameWorld(
                         Color.Transparent
                     ),
                     center = Offset(px, py),
-                    radius = pr * 2.9f
+                    radius = auraRadius
                 ),
-                radius = pr * 2.9f,
+                radius = auraRadius,
                 center = Offset(px, py)
             )
 
@@ -290,13 +292,14 @@ private fun DrawScope.drawArenaGrid(
     // Soft luminous spotlight around player ship
     val px = playerX * scaleX
     val py = playerY * scaleY
+    val spotRadius = (280f * minOf(scaleX, scaleY)).coerceAtLeast(1f)
     drawCircle(
         brush = Brush.radialGradient(
             colors = listOf(PulseCyan.copy(alpha = 0.07f), Color.Transparent),
             center = Offset(px, py),
-            radius = 280f * minOf(scaleX, scaleY)
+            radius = spotRadius
         ),
-        radius = 280f * minOf(scaleX, scaleY),
+        radius = spotRadius,
         center = Offset(px, py)
     )
 }

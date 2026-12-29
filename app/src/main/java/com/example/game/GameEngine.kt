@@ -194,6 +194,13 @@ class GameEngine(private val soundEngine: SoundEngine) {
         shockwaves.add(Shockwave(player.x, player.y, 10f, 260f, 0.55f, 0.55f, PulseCyan, 8f))
     }
 
+    fun pauseIfPlaying() {
+        if (phase == GamePhase.PLAYING) {
+            phase = GamePhase.PAUSED
+            dragActive = false
+        }
+    }
+
     fun togglePause() {
         if (phase == GamePhase.PLAYING) {
             soundEngine.playButtonClick()
@@ -581,6 +588,7 @@ class GameEngine(private val soundEngine: SoundEngine) {
         val spreadRad = 0.13f
         val pierce = player.levelOf(UpgradeType.PIERCING)
         val damage = 20f + player.level * 1.8f
+        if (bullets.size >= 90) return
 
         for (i in 0 until count) {
             val offset = (i - (count - 1) / 2f) * spreadRad
@@ -776,7 +784,7 @@ class GameEngine(private val soundEngine: SoundEngine) {
     }
 
     private fun onEnemyKilled(e: Enemy) {
-        enemies.remove(e)
+        if (!enemies.remove(e)) return
         enemiesDefeated++
         val gained = e.scoreValue * combo
         score += gained
@@ -805,35 +813,43 @@ class GameEngine(private val soundEngine: SoundEngine) {
         if (isBoss) {
             hitstopTimer = 0.09f
             screenFlashAlpha = 0.45f
-            floatingTexts.add(FloatingText(e.x, e.y, "+$gained", SolarAmber, 1.3f, 1.3f, 1.5f))
+            addFloatingText(e.x, e.y, "+$gained", SolarAmber, 1.3f, 1.5f)
             // Crystal fountain
             repeat(12) {
                 val a = (it / 12f) * 2f * PI.toFloat()
-                crystals.add(
-                    Crystal(
-                        x = e.x, y = e.y,
-                        vx = cos(a) * (160f + Random.nextFloat() * 140f),
-                        vy = sin(a) * (160f + Random.nextFloat() * 140f),
-                        xp = (e.xpValue / 10).coerceAtLeast(14),
-                        score = 40,
-                        isBig = true
+                if (crystals.size < 95) {
+                    crystals.add(
+                        Crystal(
+                            x = e.x, y = e.y,
+                            vx = cos(a) * (160f + Random.nextFloat() * 140f),
+                            vy = sin(a) * (160f + Random.nextFloat() * 140f),
+                            xp = (e.xpValue / 10).coerceAtLeast(14),
+                            score = 40,
+                            isBig = true
+                        )
                     )
-                )
+                }
             }
         } else {
             if (combo >= 3 || e.kind == EnemyKind.BRUISER) {
-                floatingTexts.add(FloatingText(e.x, e.y - 12f, "+$gained", if (combo >= 5) SolarAmber else color, 0.7f, 0.7f, 0.95f))
+                addFloatingText(e.x, e.y - 12f, "+$gained", if (combo >= 5) SolarAmber else color, 0.7f, 0.95f)
             }
-            crystals.add(
-                Crystal(
-                    x = e.x, y = e.y,
-                    vx = (Random.nextFloat() - 0.5f) * 140f,
-                    vy = (Random.nextFloat() - 0.5f) * 140f,
-                    xp = e.xpValue,
-                    score = 15,
-                    isBig = e.kind == EnemyKind.BRUISER
+            if (crystals.size < 95) {
+                crystals.add(
+                    Crystal(
+                        x = e.x, y = e.y,
+                        vx = (Random.nextFloat() - 0.5f) * 140f,
+                        vy = (Random.nextFloat() - 0.5f) * 140f,
+                        xp = e.xpValue,
+                        score = 15,
+                        isBig = e.kind == EnemyKind.BRUISER
+                    )
                 )
-            )
+            } else {
+                // Fold XP directly so late-game waves never drop progress or overflow memory
+                player.xp += e.xpValue
+                score += 15 * combo
+            }
             if (e.kind == EnemyKind.SPLITTER) {
                 repeat(2) { idx ->
                     val a = Random.nextFloat() * 2f * PI.toFloat()
@@ -1062,9 +1078,22 @@ class GameEngine(private val soundEngine: SoundEngine) {
 
                 if (player.xp >= player.xpToNext) {
                     triggerLevelUp()
+                    break
                 }
             }
         }
+    }
+
+    private fun addFloatingText(
+        x: Float,
+        y: Float,
+        text: String,
+        color: androidx.compose.ui.graphics.Color,
+        duration: Float,
+        scale: Float
+    ) {
+        if (floatingTexts.size >= 22) floatingTexts.removeAt(0)
+        floatingTexts.add(FloatingText(x, y, text, color, duration, duration, scale))
     }
 
     private fun triggerLevelUp() {

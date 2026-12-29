@@ -68,6 +68,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         _hudState.value = engine.snapshot()
     }
 
+    fun pauseIfPlaying() {
+        engine.pauseIfPlaying()
+        _hudState.value = engine.snapshot()
+    }
+
     fun returnToMenu() {
         engine.returnToMenu()
         _hudState.value = engine.snapshot()
