@@ -40,6 +40,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 soundEngine.vibrationEnabled = state.vibrationEnabled
             }
         }
+        engine.onProgressUpdate = { currentScore, currentWave ->
+            if (currentScore > prefs.value.bestScore || currentWave > prefs.value.bestWave) {
+                viewModelScope.launch {
+                    prefsRepo.updateBestProgress(currentScore, currentWave)
+                }
+            }
+        }
         engine.onGameOver = { finalScore, finalWave ->
             viewModelScope.launch {
                 val isNew = prefsRepo.recordRunResult(finalScore, finalWave)
@@ -66,11 +73,17 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun togglePause() {
         engine.togglePause()
         _hudState.value = engine.snapshot()
+        if (engine.phase == GamePhase.PAUSED) {
+            viewModelScope.launch { prefsRepo.updateBestProgress(engine.score, engine.wave) }
+        }
     }
 
     fun pauseIfPlaying() {
         engine.pauseIfPlaying()
         _hudState.value = engine.snapshot()
+        if (engine.score > 0 || engine.wave > 1) {
+            viewModelScope.launch { prefsRepo.updateBestProgress(engine.score, engine.wave) }
+        }
     }
 
     fun returnToMenu() {

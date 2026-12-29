@@ -55,20 +55,39 @@ class GamePreferencesRepository(private val context: Context) {
             )
         }
 
+    suspend fun updateBestProgress(score: Int, wave: Int) {
+        try {
+            context.pulseDataStore.edit { prefs ->
+                val currentBest = prefs[Keys.BEST_SCORE] ?: 0
+                val currentBestWave = prefs[Keys.BEST_WAVE] ?: 1
+                if (score > currentBest) {
+                    prefs[Keys.BEST_SCORE] = score
+                }
+                if (wave > currentBestWave) {
+                    prefs[Keys.BEST_WAVE] = wave
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     suspend fun recordRunResult(score: Int, wave: Int): Boolean {
         var isNewRecord = false
-        context.pulseDataStore.edit { prefs ->
-            val currentBest = prefs[Keys.BEST_SCORE] ?: 0
-            val currentBestWave = prefs[Keys.BEST_WAVE] ?: 1
-            val currentRuns = prefs[Keys.TOTAL_RUNS] ?: 0
-            if (score > currentBest) {
-                prefs[Keys.BEST_SCORE] = score
-                isNewRecord = true
+        try {
+            context.pulseDataStore.edit { prefs ->
+                val currentBest = prefs[Keys.BEST_SCORE] ?: 0
+                val currentBestWave = prefs[Keys.BEST_WAVE] ?: 1
+                val currentRuns = prefs[Keys.TOTAL_RUNS] ?: 0
+                if (score > currentBest) {
+                    prefs[Keys.BEST_SCORE] = score
+                    isNewRecord = true
+                }
+                if (wave > currentBestWave) {
+                    prefs[Keys.BEST_WAVE] = wave
+                }
+                prefs[Keys.TOTAL_RUNS] = currentRuns + 1
             }
-            if (wave > currentBestWave) {
-                prefs[Keys.BEST_WAVE] = wave
-            }
-            prefs[Keys.TOTAL_RUNS] = currentRuns + 1
+        } catch (_: Exception) {
         }
         return isNewRecord
     }

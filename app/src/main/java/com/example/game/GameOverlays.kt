@@ -809,7 +809,7 @@ fun GameOverOverlay(
 ) {
     val minutes = hud.timeSurvivedSec / 60
     val seconds = hud.timeSurvivedSec % 60
-    val timeText = String.format("%d:%02d", minutes, seconds)
+    val timeText = String.format(java.util.Locale.US, "%d:%02d", minutes, seconds)
 
     Box(
         modifier = Modifier

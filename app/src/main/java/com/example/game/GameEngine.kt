@@ -86,6 +86,7 @@ class GameEngine(private val soundEngine: SoundEngine) {
     private var pendingDash = false
 
     var onGameOver: ((score: Int, wave: Int) -> Unit)? = null
+    var onProgressUpdate: ((score: Int, wave: Int) -> Unit)? = null
 
     init {
         initStars()
@@ -320,6 +321,7 @@ class GameEngine(private val soundEngine: SoundEngine) {
         if (!hasBoss && waveTimer >= 22f) {
             waveTimer = 0f
             wave++
+            onProgressUpdate?.invoke(score, wave)
             floatingTexts.add(
                 FloatingText(worldWidth / 2f, worldHeight * 0.25f, "ВОЛНА $wave", PulseCyan, 1.35f, 1.35f, 1.55f)
             )
@@ -947,6 +949,7 @@ class GameEngine(private val soundEngine: SoundEngine) {
                         val count = 8 + (wave / 3) * 2
                         val offset = e.phaseTimer * 0.9f
                         for (i in 0 until count) {
+                            if (enemyProjectiles.size >= 70) break
                             val a = offset + (i.toFloat() / count) * 2f * PI.toFloat()
                             enemyProjectiles.add(
                                 EnemyProjectile(
@@ -960,7 +963,9 @@ class GameEngine(private val soundEngine: SoundEngine) {
                                 )
                             )
                         }
-                        shockwaves.add(Shockwave(e.x, e.y, e.radius * 0.8f, e.radius * 2.1f, 0.36f, 0.36f, CoralCrimson, 5f))
+                        if (shockwaves.size < 24) {
+                            shockwaves.add(Shockwave(e.x, e.y, e.radius * 0.8f, e.radius * 2.1f, 0.36f, 0.36f, CoralCrimson, 5f))
+                        }
                     }
                 }
             }
@@ -986,24 +991,29 @@ class GameEngine(private val soundEngine: SoundEngine) {
     }
 
     private fun updateEnemyProjectiles(dt: Float) {
-        val iter = enemyProjectiles.iterator()
-        while (iter.hasNext()) {
-            val p = iter.next()
+        val snapshot = enemyProjectiles.toList()
+        var playerWasHit = false
+        for (p in snapshot) {
             p.x += p.vx * dt
             p.y += p.vy * dt
             p.life -= dt
             if (p.life <= 0f || p.x < -40f || p.x > worldWidth + 40f || p.y < -40f || p.y > worldHeight + 40f) {
-                iter.remove()
+                enemyProjectiles.remove(p)
                 continue
             }
             if (hypot(p.x - player.x, p.y - player.y) < p.radius + player.radius - 5f) {
-                iter.remove()
+                enemyProjectiles.remove(p)
                 if (player.dashTimer <= 0f) {
-                    damagePlayer()
+                    playerWasHit = true
+                    break
                 } else {
                     spawnBurst(p.x, p.y, PulseMint, 6, 180f)
                 }
             }
+        }
+        // Call damagePlayer outside the loop so clearing nearby projectiles never throws ConcurrentModificationException
+        if (playerWasHit) {
+            damagePlayer()
         }
     }
 
@@ -1136,6 +1146,8 @@ class GameEngine(private val soundEngine: SoundEngine) {
             dragActive = false
             spawnBurst(player.x, player.y, PulseCyan, 45, 520f)
             onGameOver?.invoke(score, wave)
+        } else {
+            onProgressUpdate?.invoke(score, wave)
         }
     }
 
