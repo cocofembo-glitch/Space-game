@@ -1,0 +1,6 @@
+{
+  "name": "Пульс",
+  "description": "Неоновая космическая аркада-выживание с прокачкой модулей, боссами и рывком.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
